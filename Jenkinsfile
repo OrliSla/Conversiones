@@ -1,0 +1,38 @@
+pipeline {
+    agent {
+        label 'python'
+    }
+
+    stages {
+        stage('Entorno') {
+            steps {
+                sh 'python3 --version'
+                sh 'pip3 --version'
+                sh 'pip3 install pytest'
+            }
+        }
+
+        stage('Descarga') {
+            steps {
+                git url: 'https://github.com/OrliSla/Conversiones.git', branch: 'main'
+            }
+        }
+
+        stage('Ejecutar') {
+            steps {
+                sh 'python3 Conversion.py'
+            }
+        }
+
+        stage('Probar') {
+            steps {
+                sh 'python -m pytest --junitxml=reports/results.xml'
+            }
+            post {
+                always {
+                    junit 'reports/results.xml'
+                }
+            }
+        }
+    }
+}
